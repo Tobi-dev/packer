@@ -4,6 +4,7 @@
 package command
 
 import (
+	"bytes"
 	"fmt"
 	"math"
 	"os"
@@ -12,9 +13,11 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/hashicorp/go-uuid"
+	"github.com/hashicorp/packer-plugin-sdk/packer"
 )
 
 var (
@@ -1405,5 +1408,36 @@ func TestBuildCmd(t *testing.T) {
 				t.Error(err.Error())
 			}
 		})
+	}
+}
+
+func TestBuildCommand_ParseArgs_Timeout(t *testing.T) {
+	c := &BuildCommand{
+		Meta: Meta{
+			Ui: &packer.BasicUi{
+				Reader: new(bytes.Buffer),
+				Writer: new(bytes.Buffer),
+			},
+		},
+	}
+
+	args := []string{"template.pkr.hcl"}
+	cfg, ret := c.ParseArgs(args)
+	if ret != 0 {
+		t.Fatalf("ParseArgs failed with exit code: %d", ret)
+	}
+	if cfg.Timeout != 0 {
+		t.Errorf("Expected default timeout to be 0, got %s", cfg.Timeout)
+	}
+
+	args = []string{"-timeout=10m", "template.pkr.hcl"}
+	cfg, ret = c.ParseArgs(args)
+	if ret != 0 {
+		t.Fatalf("ParseArgs failed with exit code: %d", ret)
+	}
+
+	expected := 10 * time.Minute
+	if cfg.Timeout != expected {
+		t.Errorf("Expected timeout to be %s, got %s", expected, cfg.Timeout)
 	}
 }

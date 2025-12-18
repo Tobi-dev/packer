@@ -6,6 +6,7 @@ package command
 import (
 	"flag"
 	"strings"
+	"time"
 
 	"github.com/hashicorp/packer/command/enumflag"
 	kvflag "github.com/hashicorp/packer/command/flag-kv"
@@ -101,6 +102,8 @@ func (ba *BuildArgs) AddFlagSets(flags *flag.FlagSet) {
 
 	flags.BoolVar(&ba.ReleaseOnly, "ignore-prerelease-plugins", false, "Disable the loading of prerelease plugin binaries (x.y.z-dev).")
 
+	flags.DurationVar(&ba.Timeout, "timeout", 0, "cancels the build after a given duration (e.g. 30m, 1h), defaults to 0 (no timeout)")
+
 	ba.MetaArgs.AddFlagSets(flags)
 }
 
@@ -136,6 +139,7 @@ type BuildArgs struct {
 	ParallelBuilds                      int64
 	OnError                             string
 	ReleaseOnly                         bool
+	Timeout                             time.Duration
 }
 
 func (ia *InitArgs) AddFlagSets(flags *flag.FlagSet) {

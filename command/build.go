@@ -86,6 +86,12 @@ func writeDiags(ui packersdk.Ui, files map[string]*hcl.File, diags hcl.Diagnosti
 }
 
 func (c *BuildCommand) RunContext(buildCtx context.Context, cla *BuildArgs) int {
+	if cla.Timeout > 0 {
+		var cancel context.CancelFunc
+		buildCtx, cancel = context.WithTimeout(buildCtx, cla.Timeout)
+		defer cancel()
+	}
+
 	// Set the release only flag if specified as argument
 	//
 	// This deactivates the capacity for Packer to load development binaries.
@@ -456,6 +462,7 @@ Options:
   -warn-on-undeclared-var       Display warnings for user variable files containing undeclared variables.
   -ignore-prerelease-plugins    Disable the loading of prerelease plugin binaries (x.y.z-dev).
   -use-sequential-evaluation    Fallback to using a sequential approach for local/datasource evaluation.
+  -timeout                      Cancels the build after a given duration (e.g. 30m, 1h), 0 means no limit (Default: 0)
 `
 
 	return strings.TrimSpace(helpText)
